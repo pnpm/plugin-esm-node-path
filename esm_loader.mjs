@@ -6,9 +6,9 @@ const extraNodePaths = (process.env.NODE_PATH || '')
   .split(delimiter)
   .filter(Boolean)
 
-export async function resolve(specifier, context, defaultResolve) {
+export function resolve(specifier, context, nextResolve) {
   try {
-    return await defaultResolve(specifier, context, defaultResolve)
+    return nextResolve(specifier, context)
   } catch (originalError) {
     if (specifier.startsWith('.') || specifier.startsWith('/') || specifier.match(/^node:/)) {
       // Don't handle relative, absolute, or node: specifiers
@@ -19,7 +19,7 @@ export async function resolve(specifier, context, defaultResolve) {
       const require = createRequire(pathToFileURL(basePath).href)
       try {
         const resolved = require.resolve(specifier)
-        return { url: pathToFileURL(resolved).href }
+        return { url: pathToFileURL(resolved).href, shortCircuit: true }
       } catch {
         // Skip and try next
       }
@@ -29,4 +29,3 @@ export async function resolve(specifier, context, defaultResolve) {
     throw originalError
   }
 }
-

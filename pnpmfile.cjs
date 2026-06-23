@@ -1,5 +1,5 @@
 const path = require('node:path')
-const { pathToFileURL } = require('node:url');
+const { pathToFileURL } = require('node:url')
 
 module.exports = {
   hooks: {
@@ -7,10 +7,9 @@ module.exports = {
       // Resolve paths and convert to proper file URLs
       const loaderPath = path.resolve(__dirname, 'esm_loader.mjs')
       const loaderUrl = pathToFileURL(loaderPath).href
-      const baseUrl = pathToFileURL(path.resolve('./')).href
 
       // Build the registration code
-      const registrationCode = `import{register}from'node:module';register('${loaderUrl}','${baseUrl}');`
+      const registrationCode = `import{registerHooks}from'node:module';import{resolve}from'${loaderUrl}';registerHooks({resolve});`
 
       // Create NODE_OPTIONS with properly encoded data URL
       const importFlag = `--import=data:text/javascript,${encodeURIComponent(registrationCode)}`
@@ -19,4 +18,3 @@ module.exports = {
     },
   },
 }
-
